@@ -30,7 +30,7 @@ This is a completely unique music universe you won’t find anywhere else.
 
 ```bash
 # Clone the repo
-git clone https://github.com/yourusername/melody.git
+git clone https://github.com/adityajha77/Melody
 
 cd melody
 
