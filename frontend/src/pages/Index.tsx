@@ -1,38 +1,57 @@
-import { songs, artists } from '@/data/mockData';
+import React from 'react';
 import { SongCard } from '@/components/SongCard';
 import { QuickPlayCard } from '@/components/QuickPlayCard';
 import { motion } from 'framer-motion';
-import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { TrendingUp, Sparkles, Clock } from 'lucide-react';
+import { HeroSection } from '@/components/HeroSection';
+import { Footer } from '@/components/Footer';
+import { useSongs, Song } from '@/hooks/useSongs'; // Import Song interface
+import { useArtists } from '@/hooks/useArtists';
+
+interface GroupedSongs {
+  [genreName: string]: Song[];
+}
 
 const Index = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const { songs, loading: songsLoading, error: songsError } = useSongs();
+  const { artists, loading: artistsLoading, error: artistsError } = useArtists();
+
+  const loading = songsLoading || artistsLoading;
+  const error = songsError || artistsError;
+
+  // Group songs by genre
+  const groupedSongs: GroupedSongs = songs.reduce((acc: GroupedSongs, song) => {
+    const genre = song.genre_name || 'Uncategorized'; // Use 'Uncategorized' for songs without a genre
+    if (!acc[genre]) {
+      acc[genre] = [];
+    }
+    acc[genre].push(song);
+    return acc;
+  }, {});
+
+
   if (!user) {
+    return <HeroSection />;
+  }
+
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl font-bold mb-4 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"
-          >
-            AI Music Streaming
-          </motion.h1>
-          <p className="text-muted-foreground mb-8">Discover music created by AI artists</p>
-          <div className="flex gap-4 justify-center">
-            <Button onClick={() => navigate('/auth')} size="lg">
-              Sign In
-            </Button>
-            <Button onClick={() => navigate('/auth')} variant="outline" size="lg">
-              Sign Up
-            </Button>
-          </div>
-        </div>
+      <div className="flex justify-center items-center min-h-screen text-lg">
+        Loading music...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center min-h-screen text-red-500">
+        Error: {error}
       </div>
     );
   }
@@ -44,10 +63,10 @@ const Index = () => {
     return 'Good Evening';
   };
 
+  // The previous mock data sections will be replaced by genre-based sections
+  // Keeping the `recentlyPlayed` for the Quick Play Grid if desired
   const recentlyPlayed = songs.slice(0, 6);
-  const weeklyDrops = songs.slice(0, 5);
-  const trending = songs.slice(2, 7);
-  const newReleases = songs.slice(5, 10);
+
 
   return (
     <>
@@ -63,8 +82,9 @@ const Index = () => {
             {getGreeting()}
           </motion.h1>
 
-          {/* Quick Play Grid */}
+          {/* Quick Play Grid (can keep this for a mix of recent/popular) */}
           <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-4">Your Quick Mix</h2>
             <div className="grid grid-cols-2 gap-3">
               {recentlyPlayed.map((song, index) => (
                 <motion.div
@@ -79,94 +99,54 @@ const Index = () => {
             </div>
           </section>
 
-          {/* Weekly Drops */}
-          <section className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <h2 className="text-xl font-bold">Weekly Drops</h2>
-            </div>
-            <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">
-              {weeklyDrops.map((song, index) => (
-                <motion.div
-                  key={song.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <SongCard song={song} size="lg" />
-                </motion.div>
-              ))}
-            </div>
-          </section>
+          {/* Dynamically generated genre sections */}
+          {Object.keys(groupedSongs).map((genreName) => (
+            <section key={genreName} className="mb-8">
+              <h2 className="text-2xl font-bold mb-4">{genreName}</h2>
+              <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">
+                {groupedSongs[genreName].map((song, index) => (
+                  <motion.div
+                    key={song.id}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <SongCard song={song} size="lg" />
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+          ))}
 
-          {/* Trending Now */}
-          <section className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-xl font-bold">Trending Now</h2>
-            </div>
-            <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">
-              {trending.map((song, index) => (
-                <motion.div
-                  key={song.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <SongCard song={song} />
-                </motion.div>
-              ))}
-            </div>
-          </section>
-
-          {/* Meet the Artists */}
+          {/* Meet the Artists (small and precise) */}
           <section className="mb-8">
             <h2 className="text-xl font-bold mb-4">Meet the Artists</h2>
-            <div className="grid grid-cols-2 gap-4">
-              {artists.map((artist, index) => (
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3"> {/* Smaller grid */}
+              {artists.slice(0, 6).map((artist, index) => ( // Limit to 6 artists
                 <motion.div
                   key={artist.id}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.05 }}
-                  className="relative rounded-xl overflow-hidden aspect-square cursor-pointer shadow-lg"
+                  className="relative rounded-full overflow-hidden aspect-square cursor-pointer shadow-lg w-24 h-24 mx-auto" // Smaller, circular images
                 >
                   <img
-                    src={artist.avatar}
+                    src={artist.image_url || '/placeholder.svg'}
                     alt={artist.name}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
-                    <h3 className="text-lg font-bold mb-1">{artist.name}</h3>
-                    <p className="text-xs text-muted-foreground">{artist.persona}</p>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-2 text-center"> {/* Smaller padding */}
+                    <h3 className="text-sm font-bold text-white truncate">{artist.name}</h3> {/* Smaller text, no bio */}
                   </div>
                 </motion.div>
               ))}
             </div>
           </section>
 
-          {/* New Releases */}
-          <section className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Clock className="h-5 w-5 text-primary" />
-              <h2 className="text-xl font-bold">New Releases</h2>
-            </div>
-            <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">
-              {newReleases.map((song, index) => (
-                <motion.div
-                  key={song.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <SongCard song={song} />
-                </motion.div>
-              ))}
-            </div>
-          </section>
         </div>
       </div>
+      <Footer />
     </>
   );
 };

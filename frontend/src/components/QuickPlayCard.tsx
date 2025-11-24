@@ -1,4 +1,4 @@
-import { Song } from '@/data/mockData';
+import { Song } from '@/hooks/useSongs'; // Import the new Song interface
 import { Play } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { motion } from 'framer-motion';
@@ -17,7 +17,7 @@ export const QuickPlayCard = ({ song }: QuickPlayCardProps) => {
       className="flex items-center gap-3 bg-card/50 backdrop-blur-sm rounded-lg overflow-hidden cursor-pointer group hover:bg-card/80 transition-colors"
     >
       <img
-        src={song.albumArt}
+        src={song.cover_image_url || '/placeholder.svg'}
         alt={song.title}
         className="w-16 h-16 object-cover"
       />

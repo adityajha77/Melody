@@ -1,4 +1,4 @@
-import { Song } from '@/data/mockData';
+import { Song } from '@/hooks/useSongs'; // Import the new Song interface
 import { Play } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 
@@ -20,7 +20,7 @@ export const SongCard = ({ song, size = 'md' }: SongCardProps) => {
     <div className={`${sizeClasses[size]} flex-shrink-0 group cursor-pointer`} onClick={() => playSong(song)}>
       <div className="relative mb-3">
         <img
-          src={song.albumArt}
+          src={song.cover_image_url || '/placeholder.svg'}
           alt={song.title}
           className="w-full aspect-square rounded-lg object-cover"
         />
@@ -31,7 +31,8 @@ export const SongCard = ({ song, size = 'md' }: SongCardProps) => {
         </div>
       </div>
       <p className="font-semibold text-sm text-foreground truncate mb-1">{song.title}</p>
-      <p className="text-xs text-muted-foreground truncate">{song.artistName}</p>
+      <p className="text-xs text-muted-foreground truncate">{song.artist_name}</p>
+      {song.genre_name && <p className="text-xs text-muted-foreground truncate">Genre: {song.genre_name}</p>}
     </div>
   );
 };

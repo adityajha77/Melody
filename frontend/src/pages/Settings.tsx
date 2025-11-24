@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
@@ -27,7 +27,7 @@ const Settings = () => {
               <div>
                 <p className="font-semibold text-lg">{user?.email}</p>
                 <p className="text-sm text-muted-foreground">
-                  {user?.isPremium ? 'Premium Member' : 'Free Account'}
+                  {user?.is_premium ? 'Premium Member' : 'Free Account'}
                 </p>
               </div>
             </div>

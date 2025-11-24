@@ -15,6 +15,7 @@ import Library from "./pages/Library";
 import Premium from "./pages/Premium";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -22,24 +23,33 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
-        <PlayerProvider>
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/library" element={<Library />} />
-              <Route path="/premium" element={<Premium />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <MiniPlayer />
-            <FullPlayer />
-            <BottomNav />
+            <PlayerProvider> {/* Moved PlayerProvider here */}
+              <Routes>
+                <Route path="/" element={<Index />} />
+                {/* Public only routes */}
+                <Route element={<ProtectedRoute publicOnly />}>
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/auth/signup" element={<Auth />} /> {/* New route for signup */}
+                  <Route path="/auth/callback" element={<Auth />} /> {/* Supabase authentication callback */}
+                </Route>
+                {/* Protected routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/library" element={<Library />} />
+                  <Route path="/premium" element={<Premium />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              {/* The MiniPlayer, FullPlayer, and BottomNav should be outside <Routes> to be persistent */}
+              <MiniPlayer />
+              <FullPlayer />
+              <BottomNav />
+            </PlayerProvider> {/* Closed PlayerProvider here */}
           </BrowserRouter>
-        </PlayerProvider>
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>

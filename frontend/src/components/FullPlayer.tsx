@@ -1,9 +1,9 @@
+import React, { useState } from 'react';
 import { ChevronDown, Play, Pause, SkipForward, SkipBack, Shuffle, Repeat, ListMusic } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Slider } from '@/components/ui/slider';
-import { useState } from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { LyricsBottomSheet } from './LyricsBottomSheet'; // Import the new LyricsBottomSheet
 
 export const FullPlayer = () => {
   const {
@@ -20,10 +20,10 @@ export const FullPlayer = () => {
     toggleLoop,
     seek,
     setIsPlayerExpanded,
-    isPlayerExpanded
+    isPlayerExpanded,
   } = usePlayer();
 
-  const [showLyrics, setShowLyrics] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(false); // State to control LyricsBottomSheet visibility
 
   if (!currentSong) return null;
 
@@ -59,7 +59,7 @@ export const FullPlayer = () => {
             {/* Album Art */}
             <div className="flex-1 flex items-center justify-center mb-8">
               <motion.img
-                src={currentSong.albumArt}
+                src={currentSong.cover_image_url || '/placeholder.svg'}
                 alt={currentSong.title}
                 className="w-full max-w-sm aspect-square rounded-2xl shadow-2xl object-cover"
                 layoutId="album-art"
@@ -74,33 +74,16 @@ export const FullPlayer = () => {
                     {currentSong.title}
                   </h2>
                   <p className="text-base text-muted-foreground truncate">
-                    {currentSong.artistName}
+                    {currentSong.artist_name}
                   </p>
                 </div>
-                {currentSong.lyrics && (
-                  <Sheet>
-                    <SheetTrigger asChild>
-                      <button className="p-2 hover:bg-accent/10 rounded-full transition-colors">
-                        <ListMusic className="h-5 w-5" />
-                      </button>
-                    </SheetTrigger>
-                    <SheetContent side="bottom" className="h-[80vh]">
-                      <SheetHeader>
-                        <SheetTitle>Lyrics</SheetTitle>
-                      </SheetHeader>
-                      <div className="mt-6 space-y-4">
-                        {currentSong.lyrics.map((line, index) => (
-                          <p
-                            key={index}
-                            className={`text-lg ${line === '' ? 'h-4' : 'text-foreground/80'}`}
-                          >
-                            {line}
-                          </p>
-                        ))}
-                      </div>
-                    </SheetContent>
-                  </Sheet>
-                )}
+                {/* Lyrics Button */}
+                <button
+                  onClick={() => setShowLyrics(true)} // Always show and toggle LyricsBottomSheet
+                  className="p-2 hover:bg-accent/10 rounded-full transition-colors"
+                >
+                  <ListMusic className="h-5 w-5" />
+                </button>
               </div>
             </div>
 
@@ -165,6 +148,13 @@ export const FullPlayer = () => {
               </button>
             </div>
           </div>
+
+          {/* Lyrics Bottom Sheet */}
+          <LyricsBottomSheet
+            song={currentSong}
+            isOpen={showLyrics}
+            onOpenChange={setShowLyrics}
+          />
         </motion.div>
       )}
     </AnimatePresence>
